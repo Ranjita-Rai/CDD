@@ -1,0 +1,13 @@
+<!-- Assume this button is located somewhere like your main upload.html or a base template -->
+
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'logout' %}" style="display: inline;">
+    <!-- CRITICAL FIX: Include the CSRF token -->
+    {% csrf_token %} 
+    
+    <button type="submit" 
+            class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200">
+        Logout ({{ user.username }})
+    </button>
+</form>
+{% endif %}

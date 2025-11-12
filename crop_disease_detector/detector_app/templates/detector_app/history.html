@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Prediction History{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-success fw-bold">Past Detection History</h2>
+    <p class="text-center text-muted mb-5">Review all your previous crop disease detection scans.</p>
+    
+    {% if history %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for entry in history %}
+                <div class="col">
+                    <div class="card shadow-sm h-100 border-0 rounded-lg">
+                        
+                        <div class="card-img-top-container overflow-hidden" style="height: 250px;">
+                            <img src="{{ entry.uploaded_image.url }}" class="card-img-top" alt="Uploaded Crop Image" 
+                                style="width: 100%; height: 100%; object-fit: cover; border-top-left-radius: .5rem; border-top-right-radius: .5rem;">
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary">{{ entry.prediction_time|date:"F j, Y, H:i" }}</h5>
+                            
+                            <p class="card-text flex-grow-1">
+                                <strong>Status:</strong> 
+                                {% if entry.detected_disease %}
+                                    <span class="badge bg-danger">{{ entry.detected_disease.name }}</span><br>
+                                    <strong>Confidence:</strong> 
+                                    <span class="badge bg-success">{{ entry.confidence_score|floatformat:2 }}%</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Undetected or Processing</span>
+                                {% endif %}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between mt-2">
+                                <a href="{% url 'detection_result' history_id=entry.id %}" class="btn btn-outline-success btn-sm flex-grow-1 me-2">View Details</a>
+
+                                <form method="POST" action="{% url 'delete_history' history_id=entry.id %}" 
+                                      onsubmit="return confirm('Are you sure you want to permanently delete this history entry?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Entry">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                                            <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4l.84-2.84A1 1 0 0 1 5.078 1h5.844a1 1 0 0 1 .118.16l.84 2.84h-1.92L10.03 2H5.97L5.038 4H4.118zM12 4H4v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4z"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center shadow-sm p-4 border-0" role="alert">
+            <h4 class="alert-heading">No History Found!</h4>
+            <p>You haven't uploaded any images yet. Start your first scan now.</p>
+            <hr>
+            <a href="{% url 'upload_page' %}" class="btn btn-success">Go to Upload Page</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

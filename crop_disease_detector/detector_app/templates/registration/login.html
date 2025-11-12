@@ -1,0 +1,52 @@
+{% extends "base.html" %} 
+{% load static %}
+{% load widget_tweaks %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 class="text-center mb-4">Crop Disease Detector Login</h2>
+            <div class="card p-4 shadow">
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="form-group mb-3">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field|add_class:"form-control" }} 
+                            
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text|safe }}</small>
+                            {% endif %}
+                            
+                            {% if field.errors %}
+                                <div class="alert alert-danger mt-1 p-2">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <button type="submit" class="btn btn-success btn-block w-100 mt-3">Log In</button>
+                </form>
+
+                <p class="mt-4 text-center">
+                    <small>Don't have an account? <a href="{% url 'signup' %}">Sign Up Here</a></small>
+                </p>
+                </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% load widget_tweaks %}
